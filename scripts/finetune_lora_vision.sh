@@ -3,20 +3,20 @@
 
 # MODEL_NAME="Qwen/Qwen2-VL-7B-Instruct"
 # MODEL_NAME="Qwen/Qwen2-VL-2B-Instruct"
-MODEL_NAME="Qwen/Qwen2.5-VL-3B-Instruct"
+# MODEL_NAME="Qwen/Qwen2.5-VL-3B-Instruct"
 # MODEL_NAME="Qwen/Qwen2.5-VL-7B-Instruct"
 
 export PYTHONPATH=src:$PYTHONPATH
 
 GLOBAL_BATCH_SIZE=128
-BATCH_PER_DEVICE=4
-NUM_DEVICES=8
+BATCH_PER_DEVICE=1
+NUM_DEVICES=4
 GRAD_ACCUM_STEPS=$((GLOBAL_BATCH_SIZE / (BATCH_PER_DEVICE * NUM_DEVICES)))
 
 # If you want to tune the `embed_token` with LoRA, You need to tune `lm_head` together
 # You should freeze the the merger also, becuase the merger is included in the vision_tower.
 
-deepspeed src/train/train_sft.py \
+CUDA_VISIBLE_DEVICES=4,5,6,7 deepspeed src/train/train_sft.py \
     --use_liger True \
     --lora_enable True \
     --vision_lora True \
@@ -28,8 +28,8 @@ deepspeed src/train/train_sft.py \
     --num_lora_modules -1 \
     --deepspeed scripts/zero3.json \
     --model_id $MODEL_NAME \
-    --data_path /path/to/your/training/data.json \
-    --image_folder /path/to/your/image/folder \
+    --data_path /home/sgwang/Drivebench/DriveLM/challenge/data/train_qwen_demo.json \
+    --image_folder /home/sgwang/Drivebench/DriveLM/challenge/llama_adapter_v2_multimodal7b/ \
     --remove_unused_columns False \
     --freeze_vision_tower True \
     --freeze_llm True \

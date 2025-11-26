@@ -1,4 +1,4 @@
-name: train
+name: qwen_train
 channels:
   - conda-forge
 dependencies:

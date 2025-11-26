@@ -3,23 +3,23 @@
 # MODEL_NAME="Qwen/Qwen2-VL-7B-Instruct"
 # MODEL_NAME="Qwen/Qwen2-VL-2B-Instruct"
 # MODEL_NAME="Qwen/Qwen2.5-VL-3B-Instruct"
-# MODEL_NAME="Qwen/Qwen2.5-VL-7B-Instruct"
+MODEL_NAME="Qwen/Qwen2.5-VL-7B-Instruct"
 
-MODEL_NAME="Qwen/Qwen3-VL-4B-Instruct"
+# MODEL_NAME="Qwen/Qwen3-VL-4B-Instruct"
 
 export PYTHONPATH=src:$PYTHONPATH
 
 GLOBAL_BATCH_SIZE=128
-BATCH_PER_DEVICE=4
-NUM_DEVICES=8
+BATCH_PER_DEVICE=1
+NUM_DEVICES=4
 GRAD_ACCUM_STEPS=$((GLOBAL_BATCH_SIZE / (BATCH_PER_DEVICE * NUM_DEVICES)))
 
 # If you want to tune the `embed_token` with LoRA, You need to tune `lm_head` together
 
 # If you want to set the min pixels and max pixels for Qwen3-VL, You should set as (N * 32 * 32)
 
-deepspeed src/train/train_sft.py \
-    --use_liger True \
+CUDA_VISIBLE_DEVICES=4,5,6,7 deepspeed src/train/train_sft.py \
+    --use_liger False \
     --lora_enable True \
     --use_dora False \
     --lora_namespan_exclude "['lm_head', 'embed_tokens']" \
@@ -29,8 +29,8 @@ deepspeed src/train/train_sft.py \
     --num_lora_modules -1 \
     --deepspeed scripts/zero3_offload.json \
     --model_id $MODEL_NAME \
-    --data_path /path/to/your/training/data.json \
-    --image_folder /path/to/your/image/folder \
+    --data_path  /home/sgwang/Drivebench/DriveLM/challenge/data/train_qwen.json\
+    --image_folder /home/sgwang/Drivebench/DriveLM/challenge/llama_adapter_v2_multimodal7b/ \
     --remove_unused_columns False \
     --freeze_vision_tower False \
     --freeze_llm True \
@@ -39,7 +39,7 @@ deepspeed src/train/train_sft.py \
     --fp16 False \
     --disable_flash_attn2 False \
     --output_dir output/testing_lora \
-    --num_train_epochs 1 \
+    --num_train_epochs 5 \
     --per_device_train_batch_size $BATCH_PER_DEVICE \
     --gradient_accumulation_steps $GRAD_ACCUM_STEPS \
     --image_min_pixels $((256 * 28 * 28)) \

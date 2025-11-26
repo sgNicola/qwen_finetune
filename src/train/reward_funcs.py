@@ -50,3 +50,5 @@ def format_reward(completions, **kwargs):
     matches = [re.match(pattern, content, re.DOTALL | re.MULTILINE) for content in completions]
     rewards = [1.0 if match else 0.0 for match in matches]
     return rewards
+
+# TODO@wsg Add any function that ends with _reward. The training script picks them up automatically.

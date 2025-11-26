@@ -5,23 +5,23 @@
 # MODEL_NAME="Qwen/Qwen2.5-VL-3B-Instruct"
 # MODEL_NAME="Qwen/Qwen2.5-VL-7B-Instruct"
 
-MODEL_NAME="Qwen/Qwen3-VL-4B-Instruct"
+MODEL_NAME="Qwen/Qwen3-VL-8B-Instruct"
 
 GLOBAL_BATCH_SIZE=128
-BATCH_PER_DEVICE=4
-NUM_DEVICES=8
+BATCH_PER_DEVICE=1
+NUM_DEVICES=4
 GRAD_ACCUM_STEPS=$((GLOBAL_BATCH_SIZE / (BATCH_PER_DEVICE * NUM_DEVICES)))
 
 export PYTHONPATH=src:$PYTHONPATH
 
 # If you want to set the min pixels and max pixels for Qwen3-VL, You should set as (N * 32 * 32)
 
-deepspeed src/train/train_sft.py \
+CUDA_VISIBLE_DEVICES=4,5,6,7 deepspeed src/train/train_sft.py \
     --use_liger False \
     --deepspeed scripts/zero3_offload.json \
     --model_id $MODEL_NAME \
-    --data_path /path/to/your/training/data.json \
-    --image_folder /path/to/your/image/folder \
+    --data_path /home/sgwang/Drivebench/DriveLM/challenge/data/train_qwen_instruction.json \
+    --image_folder /home/sgwang/Drivebench/DriveLM/challenge/llama_adapter_v2_multimodal7b/ \
     --remove_unused_columns False \
     --freeze_vision_tower False \
     --freeze_llm False \
@@ -29,12 +29,12 @@ deepspeed src/train/train_sft.py \
     --bf16 True \
     --fp16 False \
     --disable_flash_attn2 False \
-    --output_dir output/test_fft \
+    --output_dir output/qwen3_8b_fft_instruction \
     --num_train_epochs 1 \
     --per_device_train_batch_size $BATCH_PER_DEVICE \
     --gradient_accumulation_steps $GRAD_ACCUM_STEPS \
-    --image_min_pixels $((512 * 28 * 28)) \
-    --image_max_pixels $((1280 * 28 * 28)) \
+    --image_min_pixels $((256 * 32 * 32)) \
+    --image_max_pixels $((512 * 32 * 32)) \
     --learning_rate 1e-5 \
     --merger_lr 1e-5 \
     --vision_lr 2e-6 \
